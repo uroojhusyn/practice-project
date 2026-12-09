@@ -111,17 +111,33 @@
             margin-bottom: 0.35rem;
             color: #334155;
         }
-        input {
+        input, select {
             width: 100%;
             padding: 0.6rem 0.75rem;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             font-size: 0.95rem;
             outline: none;
+            background: #ffffff;
             transition: border-color 0.15s ease;
         }
-        input:focus {
+        input:focus, select:focus {
             border-color: #0f172a;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+        .badge-admin {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-user {
+            background: #dbeafe;
+            color: #1e40af;
         }
         .submit-btn {
             width: 100%;
@@ -183,7 +199,15 @@
 
         @auth
             <div class="user-box">
-                <p>Logged in as <strong>{{ auth()->user()->name }}</strong></p>
+                <p>
+                    Logged in as <strong>{{ auth()->user()->name }}</strong>
+                    <span class="badge {{ auth()->user()->isAdmin() ? 'badge-admin' : 'badge-user' }}">
+                        {{ auth()->user()->typeLabel() }} ({{ auth()->user()->user_type }})
+                    </span>
+                </p>
+                <a href="{{ route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'user.dashboard') }}" class="submit-btn" style="display:block; text-decoration:none; margin-bottom:0.5rem;">
+                    Go to {{ auth()->user()->typeLabel() }} Dashboard
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="submit-btn">Logout</button>
@@ -221,6 +245,13 @@
                     <input id="signup-email" type="email" name="email" value="{{ old('_form') === 'signup' ? old('email') : '' }}" required>
                 </div>
                 <div class="form-group">
+                    <label for="signup-user-type">User Type</label>
+                    <select id="signup-user-type" name="user_type" required>
+                        <option value="2" {{ old('_form') === 'signup' && old('user_type') == '1' ? '' : 'selected' }}>User (2)</option>
+                        <option value="1" {{ old('_form') === 'signup' && old('user_type') == '1' ? 'selected' : '' }}>Admin (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="signup-password">Password</label>
                     <input id="signup-password" type="password" name="password" required>
                 </div>
@@ -237,8 +268,13 @@
             <ul class="users-list">
                 @foreach ($users as $user)
                     <li class="user-item">
-                        <span class="user-name">{{ $user->name }}</span>
-                        <span class="user-email">{{ $user->email }}</span>
+                        <div>
+                            <div class="user-name">{{ $user->name }}</div>
+                            <div class="user-email">{{ $user->email }}</div>
+                        </div>
+                        <span class="badge {{ $user->isAdmin() ? 'badge-admin' : 'badge-user' }}">
+                            {{ $user->typeLabel() }} ({{ $user->user_type }})
+                        </span>
                     </li>
                 @endforeach
             </ul>

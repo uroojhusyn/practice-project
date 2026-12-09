@@ -13,6 +13,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const TYPE_ADMIN = 1;
+    public const TYPE_USER = 2;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -21,6 +24,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'user_type',
         'password',
     ];
 
@@ -44,6 +48,22 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'user_type' => 'integer',
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->user_type === self::TYPE_ADMIN;
+    }
+
+    public function isUser(): bool
+    {
+        return $this->user_type === self::TYPE_USER;
+    }
+
+    public function typeLabel(): string
+    {
+        return $this->isAdmin() ? 'Admin' : 'User';
     }
 }
