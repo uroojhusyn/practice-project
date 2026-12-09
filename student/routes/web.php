@@ -8,7 +8,8 @@ use Illuminate\Validation\Rule;
 
 Route::get('/', function () {
     $users = User::latest()->take(10)->get();
-    return view('welcome', compact('users'));
+    $hasAdmin = User::where('user_type', User::TYPE_ADMIN)->exists();
+    return view('welcome', compact('users', 'hasAdmin'));
 })->name('home');
 
 Route::post('/login', function (Request $request) {
@@ -38,6 +39,12 @@ Route::post('/signup', function (Request $request) {
         'user_type' => ['required', 'integer', Rule::in([User::TYPE_ADMIN, User::TYPE_USER])],
         'password' => ['required', 'string', 'min:6'],
     ]);
+
+    if ((int) $data['user_type'] === User::TYPE_ADMIN && User::where('user_type', User::TYPE_ADMIN)->exists()) {
+        return back()->withErrors([
+            'user_type' => 'Only one Admin account is allowed.',
+        ])->withInput();
+    }
 
     $user = User::create([
         'name' => $data['name'],

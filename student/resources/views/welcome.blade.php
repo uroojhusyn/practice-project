@@ -248,7 +248,9 @@
                     <label for="signup-user-type">User Type</label>
                     <select id="signup-user-type" name="user_type" required>
                         <option value="2" {{ old('_form') === 'signup' && old('user_type') == '1' ? '' : 'selected' }}>User (2)</option>
-                        <option value="1" {{ old('_form') === 'signup' && old('user_type') == '1' ? 'selected' : '' }}>Admin (1)</option>
+                        @if (empty($hasAdmin))
+                            <option value="1" {{ old('_form') === 'signup' && old('user_type') == '1' ? 'selected' : '' }}>Admin (1)</option>
+                        @endif
                     </select>
                 </div>
                 <div class="form-group">
