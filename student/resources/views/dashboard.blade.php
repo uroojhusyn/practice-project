@@ -184,6 +184,26 @@
     </div>
     @endif
 
+    {{-- Quick Links --}}
+    @if (auth()->user()->isAdmin())
+    <div class="card" style="max-width:900px; margin:0 auto 1.5rem;">
+        <div style="font-size:0.85rem; font-weight:600; color:#64748b; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.04em;">Quick Links</div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">👥 Manage Users</a>
+            <a href="{{ route('admin.articles.index') }}" class="btn btn-secondary">📄 Manage Articles</a>
+            <a href="{{ route('admin.articles.index', ['status' => 'pending']) }}" class="btn btn-primary">⏳ Pending Articles</a>
+        </div>
+    </div>
+    @else
+    <div class="card" style="max-width:900px; margin:0 auto 1.5rem;">
+        <div style="font-size:0.85rem; font-weight:600; color:#64748b; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.04em;">Quick Links</div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a href="{{ route('articles.index') }}" class="btn btn-secondary">📄 My Articles</a>
+            <a href="{{ route('articles.create') }}" class="btn btn-primary">✏️ Write Article</a>
+        </div>
+    </div>
+    @endif
+
     {{-- Bottom Nav --}}
     <div class="bottom-nav">
         <a href="{{ route('home') }}" class="btn btn-secondary">Home</a>
