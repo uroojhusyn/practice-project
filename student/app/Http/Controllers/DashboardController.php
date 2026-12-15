@@ -2,31 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
-     * Show the Admin dashboard.
+     * Admin dashboard — only reachable via ['auth', 'admin'] middleware.
      */
     public function admin(): View
     {
-        $users = User::latest()->get();
+        $users        = User::latest()->get();
+        $articleStats = [
+            'total'    => Article::count(),
+            'pending'  => Article::where('status', Article::STATUS_PENDING)->count(),
+            'approved' => Article::where('status', Article::STATUS_APPROVED)->count(),
+            'rejected' => Article::where('status', Article::STATUS_REJECTED)->count(),
+        ];
 
-        return view('dashboard', [
-            'title' => 'Admin Dashboard',
-            'users' => $users,
-        ]);
+        return view('admin.dashboard', compact('users', 'articleStats'));
     }
 
     /**
-     * Show the regular User dashboard.
+     * User dashboard — only reachable via ['auth', 'user'] middleware.
      */
     public function user(): View
     {
-        return view('dashboard', [
-            'title' => 'User Dashboard',
-        ]);
+        $articles = Auth::user()->articles()->latest()->get();
+
+        return view('user.dashboard', compact('articles'));
     }
 }
